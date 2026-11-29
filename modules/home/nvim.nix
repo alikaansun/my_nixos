@@ -95,6 +95,8 @@
         ++ [
           (key "<leader>bx" "<cmd>lua Snacks.bufdelete()<cr>" "Close buffer")
           (key "<leader>bt" "<cmd>enew<cr>" "New buffer")
+          (key "<C-PageDown>" "<cmd>BufferLineCycleNext<cr>" "Next buffer")
+          (key "<C-PageUp>" "<cmd>BufferLineCyclePrev<cr>" "Previous buffer")
         ]
         ++ windowNavKeys
         ++ [
@@ -128,6 +130,7 @@
           (key "<A-Up>" "<cmd>m .-2<cr>==" "Move line up")
           (keyM "v" "<A-Down>" ":m '>+1<cr>gv=gv" "Move selection down")
           (keyM "v" "<A-Up>" ":m '<-2<cr>gv=gv" "Move selection up")
+          (key "<C-o>" "<Nop>" "Disabled (jumplist back)")
         ];
     in
     {
