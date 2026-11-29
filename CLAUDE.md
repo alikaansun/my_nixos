@@ -116,6 +116,7 @@ rc2nix
         ├── caddy.nix
         ├── hermes.nix
         ├── kanata.nix
+        ├── kiwix.nix                  # kiwix-serve offline ZIM library (/srv/kiwix) behind caddy
         ├── localai.nix
         ├── miniflux.nix
         ├── navidrome.nix
@@ -147,7 +148,7 @@ Each host lives in `modules/hosts/<name>/configuration.nix` and imports the modu
 
 - `modules/common.nix` — shared NixOS base (sops, pipewire, user `alik`, locale)
 - `modules/home/` — Home Manager modules (terminal, nvim, git, KDE plasma, hyprland, zed, yazi)
-- `modules/services/` — opt-in service modules (caddy, nextcloud, miniflux, audiobookshelf, paperless, tailscale, hermes-agent, kanata, rustdeskServer)
+- `modules/services/` — opt-in service modules (caddy, nextcloud, miniflux, audiobookshelf, paperless, tailscale, hermes-agent, kanata, kiwix, rustdeskServer)
 - `modules/services/darwin/` — macOS-only services (aerospace, homebrew, sketchy)
 - `modules/vars.nix` — shared variables (hostnames, IPs, ports) exported as `flake.vars` and passed via `specialArgs`
 - `modules/stylix.nix` — system-wide theming (Gruvbox Dark, Fira Code)

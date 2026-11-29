@@ -23,7 +23,11 @@
     miniflux = {
       hostName = "miniflux.arondil.local";
       IP = "0.0.0.0";
-      port = 8080;
+      port = 8090;
+    };
+
+    kiwix = {
+      hostName = "kiwix.arondil.local";
     };
 
     openWebUI = {
