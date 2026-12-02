@@ -12,6 +12,7 @@
       sops.secrets.arondil_lan_ipv4 = { };
       sops.secrets.ssh_work_hostname = { };
       sops.secrets.ssh_work_user = { };
+      sops.secrets.ssh_workpc_hostname = { };
 
       # Pinned host key so non-interactive SSH (herdr machine status) never hits the trust prompt.
       sops.templates."arondil-known-hosts".content = ''
@@ -41,6 +42,16 @@
           User ${config.sops.placeholder.ssh_work_user}
           IdentityFile ~/.ssh/id_ed25519
           IdentitiesOnly yes
+
+        Host workpc ${config.sops.placeholder.ssh_workpc_hostname}
+          RequestTTY yes
+          RemoteCommand pwsh -NoLogo -NoExit
+
+        Host workpc workpc-herdr ${config.sops.placeholder.ssh_workpc_hostname}
+          HostName ${config.sops.placeholder.ssh_workpc_hostname}
+          User ${config.sops.placeholder.ssh_work_user}
+          IdentityFile ~/.ssh/id_ed25519
+          IdentitiesOnly yes
       '';
 
       programs.ssh = {
@@ -58,6 +69,13 @@
             id = "1acd50db388c6235ac9dbb43b351a1e3";
             label = "work";
             target = "work-herdr";
+            session = "default";
+            enabled = true;
+          }
+          {
+            id = "a488d79f60e416746dfb33d9a6f6a449";
+            label = "workpc";
+            target = "workpc-herdr";
             session = "default";
             enabled = true;
           }
