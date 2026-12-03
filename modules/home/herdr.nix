@@ -66,6 +66,10 @@
           next_agent = "prefix+shift+j";
           previous_agent = "prefix+shift+k";
 
+          focus_pane_left = "ctrl+h";
+          focus_pane_down = "ctrl+j";
+          focus_pane_up = "ctrl+k";
+          focus_pane_right = "ctrl+l";
         };
       };
     in
