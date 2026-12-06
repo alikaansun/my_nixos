@@ -399,12 +399,9 @@
             };
             git = {
               enable = true;
-              git-conflict.mappings = {
-                ours = "<leader>gco";
-                theirs = "<leader>gct";
-                both = "<leader>gcb";
-                none = "<leader>gc0";
-              };
+              # Conflicts are resolved in lazygit; dropping git-conflict also
+              # frees the <leader>gc prefix for the comment toggle.
+              git-conflict.enable = false;
             };
 
             # --- 5. LSP, Autocomplete & Core Language Features ---
