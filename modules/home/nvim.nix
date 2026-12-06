@@ -308,6 +308,40 @@
                   })
                 '';
               };
+              vimtex = {
+                # Compile/view via latexmk. vimtex finds the main file itself
+                # (multi-file projects, `%! TEX root = main.tex`) and honours a
+                # project's .latexmkrc or `%! TEX program = xelatex` line.
+                package = pkgs.vimPlugins.vimtex;
+                setup = ''
+                  -- maplocalleader is Space too, so vimtex's \l* defaults would
+                  -- collide with the LSP <leader>l* binds; curated set below.
+                  vim.g.vimtex_mappings_enabled = 0
+                  vim.g.vimtex_quickfix_mode = 2 -- open on errors, keep focus
+                  vim.g.vimtex_quickfix_open_on_warning = 0
+                  ${lib.optionalString pkgs.stdenv.isLinux ''
+                    vim.g.vimtex_view_general_viewer = "okular"
+                    vim.g.vimtex_view_general_options = "--unique file:@pdf\\#src:@line@tex"
+                  ''}
+                  vim.api.nvim_create_autocmd("FileType", {
+                    pattern = { "tex", "plaintex", "bib" },
+                    callback = function(ev)
+                      local function map(lhs, cmd, desc)
+                        vim.keymap.set("n", lhs, "<cmd>" .. cmd .. "<cr>", { buffer = ev.buf, silent = true, desc = desc })
+                      end
+                      map("<leader>lc", "VimtexCompile", "LaTeX: toggle continuous compile")
+                      map("<leader>lC", "VimtexCompileSS", "LaTeX: compile once")
+                      map("<leader>lk", "VimtexStop", "LaTeX: stop compiler")
+                      map("<leader>lv", "VimtexView", "LaTeX: view PDF at cursor")
+                      map("<leader>lE", "VimtexErrors", "LaTeX: error list")
+                      map("<leader>lo", "VimtexCompileOutput", "LaTeX: compiler output")
+                      map("<leader>lx", "VimtexClean", "LaTeX: clean aux files")
+                      map("<leader>lT", "VimtexTocToggle", "LaTeX: table of contents")
+                      map("<leader>li", "VimtexInfo", "LaTeX: project info")
+                    end,
+                  })
+                '';
+              };
               csvview-nvim = {
                 package = pkgs.vimPlugins.csvview-nvim;
                 setup = "require('csvview').setup()";
