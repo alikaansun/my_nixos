@@ -111,6 +111,10 @@
         ]
         ++ foldKeys
         ++ [
+          # Mirror Neovim's built-in gc/gcc comment toggle; noremap = false so
+          # the RHS resolves to the native comment operator.
+          ((key "<leader>gc" "gcc" "Toggle comment on line") // { noremap = false; })
+          ((keyM "v" "<leader>gc" "gc" "Toggle comment on selection") // { noremap = false; })
           (key "<leader>tp" "<cmd>TypstPreviewToggle<cr>" "Toggle Typst preview")
           (key "<leader>?" "<cmd>Telescope keymaps<cr>" "Search keymaps")
           (key "<leader>e" "<cmd>lua Snacks.explorer()<cr>" "Toggle file tree")
