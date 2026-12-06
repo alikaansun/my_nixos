@@ -338,7 +338,23 @@
                       map("<leader>lk", "VimtexStop", "LaTeX: stop compiler")
                       map("<leader>lv", "VimtexView", "LaTeX: view PDF at cursor")
                       map("<leader>lE", "VimtexErrors", "LaTeX: error list")
-                      map("<leader>lo", "VimtexCompileOutput", "LaTeX: compiler output")
+                      -- VimtexCompileOutput only opens/focuses the latexmk log
+                      -- split; close it if it is already showing instead.
+                      vim.keymap.set("n", "<leader>lo", function()
+                        local out = vim.fn.eval('get(get(get(b:, "vimtex", {}), "compiler", {}), "output", "")')
+                        if out ~= "" then
+                          out = vim.fn.fnamemodify(out, ":p")
+                          for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                            local name = vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win))
+                            if name ~= "" and vim.fn.fnamemodify(name, ":p") == out then
+                              vim.api.nvim_win_close(win, false)
+                              return
+                            end
+                          end
+                        end
+                        vim.cmd("VimtexCompileOutput")
+                        vim.cmd("wincmd p") -- stay in the .tex buffer
+                      end, { buffer = ev.buf, silent = true, desc = "LaTeX: toggle compiler output" })
                       map("<leader>lx", "VimtexClean", "LaTeX: clean aux files")
                       map("<leader>lT", "VimtexTocToggle", "LaTeX: table of contents")
                       map("<leader>li", "VimtexInfo", "LaTeX: project info")
