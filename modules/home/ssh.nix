@@ -10,13 +10,15 @@
     {
       sops.secrets.arondil_ipv4 = { };
       sops.secrets.arondil_lan_ipv4 = { };
+      sops.secrets.leona_lan_ipv4 = { };
       sops.secrets.ssh_work_hostname = { };
       sops.secrets.ssh_work_user = { };
       sops.secrets.ssh_workpc_hostname = { };
 
-      # Pinned host key so non-interactive SSH (herdr machine status) never hits the trust prompt.
-      sops.templates."arondil-known-hosts".content = ''
+      # Pinned host keys so non-interactive SSH (herdr machine status) never hits the trust prompt.
+      sops.templates."lan-known-hosts".content = ''
         ${config.sops.placeholder.arondil_lan_ipv4} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK1BsXhFSLeipd2GMqDvzRoxYP9GzRWICY05cW19nSxr
+        ${config.sops.placeholder.leona_lan_ipv4} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKAN0x7FJ6RJU9SQbYsjo4LiuObiKiX8NaZpBbQnz55d
       '';
       # One file on purpose: home-manager joins `includes` into a single `Include a b` line,
       # and VS Code Remote-SSH silently skips multi-path Include lines.
@@ -29,7 +31,12 @@
         Host arondil-lan
           HostName ${config.sops.placeholder.arondil_lan_ipv4}
           User alik
-          UserKnownHostsFile ~/.ssh/known_hosts ${config.sops.templates."arondil-known-hosts".path}
+          UserKnownHostsFile ~/.ssh/known_hosts ${config.sops.templates."lan-known-hosts".path}
+
+        Host leona-lan
+          HostName ${config.sops.placeholder.leona_lan_ipv4}
+          User alik
+          UserKnownHostsFile ~/.ssh/known_hosts ${config.sops.templates."lan-known-hosts".path}
 
         # herdr (`ssh -T <target> <cmd>`) and VS Code can't use an alias with RemoteCommand,
         # so they connect via work-herdr.
@@ -84,6 +91,13 @@
           id = "cce40968d8cdfc9846a85808dc71f010";
           label = "arondil";
           target = "arondil-lan";
+          session = "default";
+          enabled = true;
+        }
+        ++ lib.optional (osConfig.networking.hostName == "arondil") {
+          id = "a63c5946c792d47344b093a1d7556827";
+          label = "leona";
+          target = "leona-lan";
           session = "default";
           enabled = true;
         };

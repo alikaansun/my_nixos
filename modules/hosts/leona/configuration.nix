@@ -56,6 +56,9 @@
       users.users.alik = {
         name = "alik";
         home = "/Users/alik";
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHM4OxN12MXUT1BdZ6hR1ZEN+XH5zAFX8kQLrrlQP4MS arondil"
+        ];
       };
       # networking.computerName = "leona";
       networking.hostName = "leona";
