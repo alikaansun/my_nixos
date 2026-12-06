@@ -21,6 +21,7 @@
   boot.initrd.kernelModules = [ "amdgpu" ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
+  boot.kernelParams = [ "amdgpu.runpm=0" ];      # RX 9070 can't wake from BACO once the dock switches away and leaves it headless; display stays dark until reboot
 
   hardware.amdgpu.opencl.enable = true;
   # hardware.amdgpu.amdvlk.enable = true;

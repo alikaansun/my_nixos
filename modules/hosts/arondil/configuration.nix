@@ -182,13 +182,6 @@
       programs.nix-ld.enable = true;
       programs.nix-ld.libraries = [ pkgs.expat ];
       services.xserver.videoDrivers = [ "amdgpu" ];
-      # RX 9070 can't wake from BACO once the dock switches away and leaves it headless; display stays dark until reboot
-      boot.kernelParams = [ "amdgpu.runpm=0" ];
-      # services.xserver.videoDrivers = ["nvidia"];
-      # hardware.nvidia = {
-      #   modesetting.enable = true;
-      #   open = true;
-      # };
 
       # Enable automatic login for the user.services.displayManager.autoLogin
       services.displayManager.autoLogin.enable = true;
