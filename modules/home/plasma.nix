@@ -236,6 +236,10 @@
           "kwinrc"."Desktops"."Rows" = 1;
 
           "kwalletrc"."Wallet"."First Use" = false;
+
+          # Shift+click in Okular jumps back to the source line in nvim (vimtex).
+          "okularpartrc"."General"."ExternalEditor" = "Custom";
+          "okularpartrc"."General"."ExternalEditorCommand" = "nvim --headless -c \"VimtexInverseSearch %l '%f'\"";
         };
 
         dataFile = {

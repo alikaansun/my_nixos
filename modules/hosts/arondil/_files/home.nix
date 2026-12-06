@@ -29,19 +29,20 @@ in
   home.stateVersion = "24.11"; # Please read the comment before changing.
 
   home.packages = with pkgs; [
-    # Creative apps
     pythonEnv
     uv
     nodejs
     blender # 3D modeling and animation
     gimp # Image editing
     typst
+    texliveFull
     zotero
     onlyoffice-desktopeditors
     tor-browser
     ardour # Audio recording and editing
     lingot # tuner
     element-desktop # matrix chat
+    freecad
     # musescore      # Music notation software
   ];
 
