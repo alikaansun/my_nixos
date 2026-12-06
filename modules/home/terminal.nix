@@ -208,6 +208,7 @@
                 "ctrl+g=text:lazygit\\n"
                 "ctrl+n=text:nvim\\n"
                 "ctrl+enter=unbind"
+                "ctrl+shift+j=unbind" # free for herdr focus_pane_down
               ];
 
             };
