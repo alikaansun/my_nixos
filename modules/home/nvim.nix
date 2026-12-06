@@ -317,6 +317,10 @@
                   -- maplocalleader is Space too, so vimtex's \l* defaults would
                   -- collide with the LSP <leader>l* binds; curated set below.
                   vim.g.vimtex_mappings_enabled = 0
+                  -- Treesitter has no latex parser here (see languages.tex),
+                  -- so vimtex supplies the folds: sections, environments,
+                  -- preamble. foldlevelstart=99 keeps them open on load.
+                  vim.g.vimtex_fold_enabled = 1
                   vim.g.vimtex_quickfix_mode = 2 -- open on errors, keep focus
                   vim.g.vimtex_quickfix_open_on_warning = 0
                   ${lib.optionalString pkgs.stdenv.isLinux ''
@@ -597,7 +601,14 @@
                 };
               };
               clang.enable = true;
-              tex.enable = true;
+              tex = {
+                enable = true;
+                # vimtex does its own syntax highlighting (math, conceal,
+                # environment-aware motions); a latex treesitter parser makes
+                # nvf's start-for-every-filetype autocmd take over and vimtex
+                # warns "Syntax highlighting is controlled by Tree-sitter".
+                treesitter.enable = false;
+              };
               typst = {
                 enable = true;
                 extensions.typst-preview-nvim.enable = true;
