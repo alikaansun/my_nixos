@@ -283,6 +283,12 @@
                     # snacks only queries \includegraphics; nvf's treesitter.queries
                     # can't register the "images" query type.
                     printf '%s\n' '(svg_include (_ (path) @image.src)) @image' >> queries/latex/images.scm
+                    # PNGs skip magick and go to the terminal at full size; herdr
+                    # drops decoded frames over 32 MiB, so large figures render
+                    # blank. Run them through the cached `-scale 1920x1080>` step too.
+                    substituteInPlace lua/snacks/image/convert.lua --replace-fail \
+                      ${lib.escapeShellArg "  while self:ft() ~= \"png\" do"} \
+                      ${lib.escapeShellArg "  if self:ft() == \"png\" then\n    self:_resolve(\"convert\")\n  end\n  while self:ft() ~= \"png\" do"}
                   '';
                 });
                 setup = ''
@@ -381,10 +387,12 @@
                       vim.keymap.set("n", "<leader>lo", function()
                         local out = vim.fn.eval('get(get(get(b:, "vimtex", {}), "compiler", {}), "output", "")')
                         if out ~= "" then
-                          out = vim.fn.fnamemodify(out, ":p")
+                          -- resolve(): on macOS the log lives under /var (a symlink to
+                          -- /private/var) and buffer names come back resolved.
+                          out = vim.fn.resolve(vim.fn.fnamemodify(out, ":p"))
                           for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
                             local name = vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win))
-                            if name ~= "" and vim.fn.fnamemodify(name, ":p") == out then
+                            if name ~= "" and vim.fn.resolve(name) == out then
                               vim.api.nvim_win_close(win, false)
                               return
                             end
