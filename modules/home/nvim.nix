@@ -620,6 +620,40 @@
                 cwd = lib.generators.mkLuaInline "function(self, ctx) return ctx.dirname end";
               };
               formatters_by_ft.nix = [ "treefmt" ];
+              # Blank line before every \begin and after every \end. Mode 4
+              # also applies when \begin already sits on its own line (3 does
+              # not). Math-inner envs are exempt: a blank line in math mode is
+              # a compile error. -c keeps indent.log out of the project.
+              formatters.latexindent.args = [
+                "-m"
+                "-l=${
+                  (pkgs.formats.yaml { }).generate "latexindent.yaml" {
+                    modifyLineBreaks.environments = {
+                      BeginStartsOnOwnLine = 4;
+                      EndFinishesWithLineBreak = 4;
+                    }
+                    //
+                      lib.genAttrs
+                        [
+                          "aligned"
+                          "alignedat"
+                          "gathered"
+                          "split"
+                          "cases"
+                          "array"
+                          "matrix"
+                          "pmatrix"
+                          "bmatrix"
+                        ]
+                        (_: {
+                          BeginStartsOnOwnLine = 0;
+                          EndFinishesWithLineBreak = 0;
+                        });
+                  }
+                }"
+                "-c=/tmp/"
+                "-"
+              ];
             };
 
             # nixd fetches its config via workspace/configuration section
@@ -671,6 +705,8 @@
                 # nvf's start-for-every-filetype autocmd take over and vimtex
                 # warns "Syntax highlighting is controlled by Tree-sitter".
                 treesitter.enable = false;
+                # tex-fmt can't insert blank lines around environments.
+                format.type = [ "latexindent" ];
               };
               typst = {
                 enable = true;
