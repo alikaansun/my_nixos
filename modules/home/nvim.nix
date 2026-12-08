@@ -280,11 +280,38 @@
                     substituteInPlace lua/snacks/image/placement.lua --replace-fail \
                       ${lib.escapeShellArg "    self:hide()\n    return\n  end\n  self.img:place(self)"} \
                       ${lib.escapeShellArg "    self:hide()\n    return\n  end\n  if self.hidden then\n    return self:show()\n  end\n  self.img:place(self)"}
+                    # snacks only queries \includegraphics; nvf's treesitter.queries
+                    # can't register the "images" query type.
+                    printf '%s\n' '(svg_include (_ (path) @image.src)) @image' >> queries/latex/images.scm
                   '';
                 });
                 setup = ''
                   require("snacks").setup({
-                    image = { enabled = true, math = { enabled = false } },
+                    image = {
+                      enabled = true,
+                      math = { enabled = false },
+                      img_dirs = { "img", "images", "assets", "figures", "figs", "fig" },
+                      -- \includegraphics/\includesvg may omit the extension and be
+                      -- relative to the vimtex root rather than the current file.
+                      resolve = function(file, src)
+                        if not file:match("%.tex$") then
+                          return nil
+                        end
+                        local vt = vim.b[vim.fn.bufnr(file)].vimtex
+                        local exts = vim.fn.fnamemodify(src, ":e") == "" and { ".pdf", ".png", ".jpg", ".jpeg", ".eps", ".svg" } or { "" }
+                        local dirs = { "", unpack(Snacks.image.config.img_dirs) }
+                        for _, root in ipairs({ vim.fs.dirname(file), vt and vt.root or nil }) do
+                          for _, dir in ipairs(dirs) do
+                            for _, ext in ipairs(exts) do
+                              local f = vim.fs.joinpath(root, dir, src .. ext)
+                              if vim.uv.fs_stat(f) then
+                                return f
+                              end
+                            end
+                          end
+                        end
+                      end,
+                    },
                     explorer = { enabled = true },
                     picker = {
                       enabled = true,
@@ -327,6 +354,17 @@
                     vim.g.vimtex_view_general_viewer = "okular"
                     vim.g.vimtex_view_general_options = "--unique file:@pdf\\#src:@line@tex"
                   ''}
+                  vim.api.nvim_create_autocmd("FileType", {
+                    pattern = "tex",
+                    callback = function(ev)
+                      -- The latex parser is installed only so snacks can find
+                      -- figures; undo nvf's treesitter.start so vimtex keeps
+                      -- highlighting (stop() re-runs the regex syntax).
+                      vim.schedule(function()
+                        pcall(vim.treesitter.stop, ev.buf)
+                      end)
+                    end,
+                  })
                   vim.api.nvim_create_autocmd("FileType", {
                     pattern = { "tex", "plaintex", "bib" },
                     callback = function(ev)
@@ -520,6 +558,7 @@
                 [
                   css
                   html
+                  latex
                   javascript
                   markdown
                   markdown_inline
