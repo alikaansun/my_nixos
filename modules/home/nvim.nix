@@ -440,10 +440,11 @@
             };
 
             luaConfigRC = {
-              datFileType = ''
+              fileTypes = ''
                 vim.filetype.add {
                   extension = {
-                    dat = "csv"
+                    dat = "csv",
+                    pyxs = "python",
                   }
                 }
               '';

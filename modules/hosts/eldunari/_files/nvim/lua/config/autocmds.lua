@@ -1,7 +1,8 @@
--- luaConfigRC.datFileType
+-- luaConfigRC.fileTypes
 vim.filetype.add({
   extension = {
     dat = "csv",
+    pyxs = "python",
   },
 })
 
