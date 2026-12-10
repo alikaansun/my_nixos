@@ -289,6 +289,11 @@
                     substituteInPlace lua/snacks/image/convert.lua --replace-fail \
                       ${lib.escapeShellArg "  while self:ft() ~= \"png\" do"} \
                       ${lib.escapeShellArg "  if self:ft() == \"png\" then\n    self:_resolve(\"convert\")\n  end\n  while self:ft() ~= \"png\" do"}
+                    # The conversion cache is keyed on path only, so regenerated
+                    # figures kept showing their first conversion.
+                    substituteInPlace lua/snacks/image/convert.lua --replace-fail \
+                      ${lib.escapeShellArg "vim.fn.sha256(self.opts.src .. self.page)"} \
+                      ${lib.escapeShellArg "vim.fn.sha256(self.opts.src .. self.page .. ((uv.fs_stat(self.opts.src) or {}).mtime or { sec = 0 }).sec)"}
                   '';
                 });
                 setup = ''
