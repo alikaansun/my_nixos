@@ -112,7 +112,7 @@
             shellAliases = {
               nrs = "_old=$(readlink -f /run/current-system) && sudo nixos-rebuild switch --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
               drs = "ulimit -n 10240 && _old=$(readlink -f /run/current-system) && sudo darwin-rebuild switch --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
-              ngc = "sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +3 && sudo nix-collect-garbage --delete-older-than 7d";
+              ngc = "sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +2 && sudo nix-collect-garbage --delete-older-than 7d";
               nixupp = "ulimit -n 10240 && nix flake update --flake $HOME/.dotfiles";
               # `e` opens Finder (darwin) or xdg-open/Dolphin (linux) — defined as a shell function in zsh.initContent above
               freecad-x11 = "QT_QPA_PLATFORM=xcb freecad";
