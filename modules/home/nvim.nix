@@ -296,6 +296,7 @@
                     image = {
                       enabled = true,
                       math = { enabled = false },
+                      doc = { inline = false },
                       img_dirs = { "img", "images", "assets", "figures", "figs", "fig" },
                       -- \includegraphics/\includesvg may omit the extension and be
                       -- relative to the vimtex root rather than the current file.
