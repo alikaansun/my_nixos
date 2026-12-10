@@ -4,7 +4,14 @@
     {
       imports = [
         inputs.plasma-manager.homeModules.plasma-manager
+        inputs.shan-shui-saver.homeManagerModules.default
       ];
+
+      # Scrolling shan-shui landscape after 3 idle minutes; the 5-minute lock still follows.
+      services.shan-shui-saver = {
+        enable = true;
+        kde.enable = true;
+      };
 
       programs.plasma = {
         enable = true;
@@ -239,7 +246,8 @@
 
           # Shift+click in Okular jumps back to the source line in nvim (vimtex).
           "okularpartrc"."General"."ExternalEditor" = "Custom";
-          "okularpartrc"."General"."ExternalEditorCommand" = "nvim --headless -c \"VimtexInverseSearch %l '%f'\"";
+          "okularpartrc"."General"."ExternalEditorCommand" =
+            "nvim --headless -c \"VimtexInverseSearch %l '%f'\"";
         };
 
         dataFile = {

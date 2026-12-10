@@ -14,6 +14,13 @@ start = ["launcher", "workspaces"]
 up = ["up", "ctrl+k"]
 down = ["down", "ctrl+j"]
 
+[idle.behavior.screensaver]
+timeout = 180
+action = "command"
+command = "shan-shui-saver"
+resume_command = "pkill -x shan-shui-saver"
+enabled = true
+
 [idle.behavior.lock]
 timeout = 300
 action = "lock"

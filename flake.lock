@@ -690,6 +690,7 @@
         "plasma-manager": "plasma-manager",
         "proton-ge-nix": "proton-ge-nix",
         "shad06_nixpkgs": "shad06_nixpkgs",
+        "shan-shui-saver": "shan-shui-saver",
         "sops-nix": "sops-nix",
         "soundshed": "soundshed",
         "stablenixpkgs": "stablenixpkgs",
@@ -738,6 +739,43 @@
         "repo": "nixpkgs",
         "rev": "b95dd9da90309705b8a32f849b80fad1cca16620",
         "type": "github"
+      }
+    },
+    "shan-shui-inf": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1544487547,
+        "narHash": "sha256-t4IB92vaYl3eYtyN7L86j17B3VfOuXTlvbOIfDbt/ZI=",
+        "owner": "LingDong-",
+        "repo": "shan-shui-inf",
+        "rev": "9f754d2b2e73495db7883d4d4055a7b0903b0454",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LingDong-",
+        "repo": "shan-shui-inf",
+        "type": "github"
+      }
+    },
+    "shan-shui-saver": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "shan-shui-inf": "shan-shui-inf"
+      },
+      "locked": {
+        "lastModified": 1796938778,
+        "narHash": "sha256-ACThE8cxjuX/VeW7Xu6lwqBvkm4F3J8fvcKwGISo8IM=",
+        "ref": "refs/heads/main",
+        "rev": "51ba79b8afbdd6bfbbf04df090310a2000906156",
+        "revCount": 4,
+        "type": "git",
+        "url": "ssh://git@github.com/alikaansun/shan-shui-saver"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/alikaansun/shan-shui-saver"
       }
     },
     "sops-nix": {

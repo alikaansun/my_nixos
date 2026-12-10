@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, shan-shui-saver }:
 let
   # Hyprland imports its environment into the systemd user manager on start and
   # unsets it on exit, even when nested and with HYPRLAND_NO_SD_VARS set. That
@@ -13,6 +13,7 @@ pkgs.writeShellApplication {
     pkgs.noctalia
     pkgs.dbus
     pkgs.procps
+    shan-shui-saver
   ]
   ++ import ./scripts.nix { inherit pkgs; };
   text = ''

@@ -77,6 +77,10 @@
       url = "github:Lil-Dank/lazygit.yazi";
       flake = false;
     };
+    shan-shui-saver = {
+      url = "git+ssh://git@github.com/alikaansun/shan-shui-saver";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nextnano-nvim = {
       url = "git+ssh://git@github.com/alikaansun/nextnano.nvim";
       flake = false;
@@ -128,6 +132,7 @@
       perSystem =
         {
           pkgs,
+          inputs',
           ...
         }:
         let
@@ -140,7 +145,10 @@
             inherit pythonEnv;
           }
           // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
-            hyprland-test = import ./modules/_files/hypr/test-runner.nix { inherit pkgs; };
+            hyprland-test = import ./modules/_files/hypr/test-runner.nix {
+              inherit pkgs;
+              shan-shui-saver = inputs'.shan-shui-saver.packages.default;
+            };
           };
           devShells.python = pkgs.mkShell {
             packages = [ pythonEnv ];
