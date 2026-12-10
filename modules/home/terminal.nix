@@ -33,7 +33,7 @@
             pciutils
             exfatprogs
             impala
-            nvtopPackages.full
+            nvtop
             wl-clipboard
           ])
           ++ (pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [

@@ -34,7 +34,7 @@
         thunderbird
         vscode
         obsidian
-        discord
+        vesktop
         spotify
         vlc
         nextcloud-client
