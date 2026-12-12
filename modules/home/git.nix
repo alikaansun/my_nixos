@@ -15,6 +15,13 @@
           core.editor = "nvim";
           push.autoSetupRemote = "true";
         };
+        ignores = [
+          "**/.claude/settings.local.json"
+          # graft's index, MCP config and ripgrep re-include file
+          "graft/"
+          ".mcp.json"
+          ".ignore"
+        ];
         # Replicating this on native Windows (no nix, no sops) — in PowerShell:
         #
         #   git config --global core.editor nvim
