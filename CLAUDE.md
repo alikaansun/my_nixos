@@ -6,13 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Personal NixOS / nix-darwin dotfiles using a flake-parts + import-tree architecture. All `.nix` files under `modules/` are automatically discovered and merged via `import-tree` — no manual registration is needed when adding new modules.
 
-Keep everything inside the Nix / home-manager declarative model. Do **not** introduce off-nix workarounds (hand-written plugin/script files dropped on disk, imperative config edits, tools managed outside the flake). Reach for upstream/home-manager options and proper flake inputs (e.g. yazi plugins added as flake inputs like `yazi-lazygit`) instead.
+Keep everything inside the Nix / home-manager declarative model. Do **not** introduce off-nix workarounds (hand-written plugin/script files dropped on disk, imperative config edits, tools managed outside the flake). Reach for upstream/home-manager options and proper pinned inputs (e.g. yazi plugins pinned in `.tack/pins.toml` like `yazi-lazygit`) instead.
 
 ## Key Commands
 
 Apply configuration on NixOS:
 ```bash
-sudo nixos-rebuild switch --flake ~/.dotfiles#$(hostname)
+nixos-rebuild switch --sudo --flake ~/.dotfiles#$(hostname)
 # or via alias:
 nrs
 ```
@@ -24,12 +24,14 @@ ulimit -n 10240 && sudo darwin-rebuild switch --flake ~/.dotfiles#$(hostname)
 drs
 ```
 
-Update all flake inputs:
+Update all inputs (tack pins):
 ```bash
-ulimit -n 10240 && nix flake update --flake $HOME/.dotfiles
+cd ~/.dotfiles && GH_TOKEN=$(gh auth token) tack update
 # or via alias:
 nixupp
 ```
+
+Add / remove an input: `tack add <name> <url>` (`--fetch` for non-flake) / `tack rm <name>`; preview updates with `tack look`.
 
 Format Nix files:
 ```bash
@@ -57,7 +59,10 @@ rc2nix
 ```
 .
 ├── flake.nix                          # flake-parts entry; feeds import-tree ./modules
-├── flake.lock
+├── .tack/                             # tack pins: the flake has no `inputs`
+│   ├── pins.toml                      # input declarations (url, follows, type = "fetch")
+│   ├── pins.lock.json                 # written by `tack update`
+│   └── default.nix                    # tack-managed resolver (`import ./.tack`)
 ├── .sops.yaml                         # age-key → secret-path access rules
 ├── README.md
 └── modules/
@@ -129,6 +134,10 @@ rc2nix
             ├── homebrew.nix
             └── sketchy.nix
 ```
+
+### Inputs (tack)
+
+Inputs are [tack](https://github.com/manic-systems/tack) pins, not flake inputs. `flake.nix` passes `import ./.tack` to flake-parts as `inputs` and as `self.inputs` (flake-parts builds `inputs'` from the latter). Modules still use `inputs.<name>` as before. New `.tack` files must be `git add`ed before a rebuild sees them.
 
 ### Module Auto-Discovery
 

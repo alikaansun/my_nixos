@@ -12,11 +12,10 @@
         enable = true;
         # Battle.net's clicks land in the wrong place under Wine's native Wayland driver.
         wayland = false;
-        # nix-warcraft's default still points at proton-ge-nix's removed `v11` attr.
         protonPackage = inputs.proton-ge-nix.packages.${pkgs.stdenv.hostPlatform.system}.proton-ge.steamcompattool;
+        prefixDir = "/mnt/storage/games/battlenet-wow";
         versions.forever = {
-          # Battle.net installed the game on /mnt/D, not inside the Proton prefix the module defaults to.
-          addonDir = "/mnt/D/games/battlenet/World of Warcraft/_forever_/Interface/AddOns";
+          addonDir = "/mnt/storage/games/battlenet/World of Warcraft/_forever_/Interface/AddOns";
           mutableAddOns = true;
           addonPackages = with wow-addons; [
             bigwigs.core
@@ -30,6 +29,7 @@
             rxp-guides
             syndicator
             spoken
+            better-fishing
             compass-forever
           ];
         };

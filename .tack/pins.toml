@@ -1,0 +1,204 @@
+# tack pins
+# edit by hand or with tack add / rm / alias
+# nix reads pins.lock.json
+# this file drives tack update
+
+# shorturl schemes
+# scheme rest expands rest into {path}
+[shorturls]
+# gh = "github:{path}"
+
+# all_follow maps input names at every depth to the top-level pin they follow
+# opt out per-input with exclude_follow, scope with flake: or tack:
+[all_follow]
+# nixpkgs = "nixpkgs"
+# nixpkgs = ["nixpkgs-stable", "nixpkgs-unstable"]
+
+# recursively omit selected upstream inputs from every top-level pin
+[omit_inputs]
+# names = ["flake-compat", "tack:cachix"]
+
+# signers name the public keys pins can require, as an ssh key line, an
+# armored pgp key, a file under .tack holding either, or an array of those.
+# `tack signer add <name> --github <user>` fills one in from GitHub
+[signers]
+# alice = "ssh-ed25519 AAAA..."
+
+# default fetch_mode for fetch pins ("eval" or "build")
+# [tack]
+# fetch_mode = "build"
+# type = "fetch"
+
+# inputs.<name> fields
+#   url             required, shorturl ok, ?rev=<sha> pins an exact commit
+#   type            flake (default), fetch, or fixed, overrides [tack] type
+#   flake           legacy false means type = "fetch"
+#   follows         { child = "pin" } immediate-input override map, or a
+#                   "pin/input" string in place of every other field to make
+#                   this pin that input
+#   exclude_follow  all_follow names to skip, flake:/tack: scoped or *
+#   omit_inputs     upstream input names to omit recursively for this pin
+#   keep_inputs     omitted input names to allow recursively for this pin
+#   dir             subdir holding flake.nix
+#   submodules      fetch git submodules
+#   unpack          fixed-only tarball or file
+#   fetch_mode      fetch-only "eval" (default) or "build" to defer fetching to build time
+#   signers         names from [signers], one of whom must have signed the locked commit
+#   patches         patch urls or files relative to this dir, applied in order
+#   tag             follow the newest tag like "v{version}", where {version} is numbers
+#                   joined by `.` `-` or `_`, so non-numeric tags like "v2.1-rc1" are
+#                   skipped, needs a github, gitlab or network git url with
+#                   no ref or rev, not file://, or for a fixed pin a release
+#                   download url naming the asset with {tag} or {version}. a trailing
+#                   * matches anything after, like a build hash in "b{version}-*". a
+#                   named placeholder like {commit} matches letters and digits and can
+#                   also be used in the url
+#   tags_from       fixed-only repo url or http(s) page to read tag's tags from, for an
+#                   asset that isn't a release download
+[inputs]
+
+# shortcut: brave re-add (nixpkgs#584534) is on unstable-small but not nixos-unstable yet; drop this pin and use pkgs.brave once it lands
+[inputs.brave_nixpkgs]
+url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst"
+
+[inputs.claude-code-nix]
+url = "github:sadjow/claude-code-nix"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+
+[inputs.flake-parts.follows]
+nixpkgs-lib = "nixpkgs"
+
+[inputs.herdr]
+url = "github:ogulcancelik/herdr"
+
+[inputs.herdr.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager"
+
+[inputs.home-manager.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.homebrew-cask]
+url = "github:homebrew/homebrew-cask"
+type = "fetch"
+
+[inputs.homebrew-core]
+url = "github:homebrew/homebrew-core"
+type = "fetch"
+
+[inputs.import-tree]
+url = "github:vic/import-tree"
+
+[inputs.nextnano-nvim]
+url = "git+ssh://git@github.com/alikaansun/nextnano.nvim"
+type = "fetch"
+
+[inputs.nix-darwin]
+url = "github:nix-darwin/nix-darwin/master"
+
+[inputs.nix-darwin.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.nix-homebrew]
+url = "github:zhaofengli/nix-homebrew"
+
+[inputs.nix-warcraft]
+url = "github:raccube/nix-warcraft"
+
+[inputs.nix-warcraft.follows]
+nixpkgs = "nixpkgs"
+proton-ge-nix = "proton-ge-nix"
+
+[inputs.nixos-wsl]
+url = "github:nix-community/NixOS-WSL/main"
+
+[inputs.nixos-wsl.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.nixpkgs]
+url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+
+[inputs.nvf]
+url = "github:notashelf/nvf"
+
+[inputs.nvf.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.plasma-manager]
+url = "github:nix-community/plasma-manager"
+
+[inputs.plasma-manager.follows]
+home-manager = "home-manager"
+nixpkgs = "nixpkgs"
+
+# nix-warcraft's module reads inputs.proton-ge-nix from the home-manager specialArgs.
+[inputs.proton-ge-nix]
+url = "github:Daaboulex/proton-ge-nix"
+
+[inputs.proton-ge-nix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.shad06_nixpkgs]
+url = "github:nixos/nixpkgs/b95dd9da90309705b8a32f849b80fad1cca16620"
+
+[inputs.shan-shui-saver]
+url = "git+ssh://git@github.com/alikaansun/shan-shui-saver"
+
+[inputs.shan-shui-saver.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+
+[inputs.sops-nix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.soundshed]
+url = "github:alikaansun/soundshed-app/nix"
+
+[inputs.soundshed.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.stablenixpkgs]
+url = "https://channels.nixos.org/nixos-25.05/nixexprs.tar.xz"
+
+[inputs.stylix]
+url = "github:danth/stylix"
+
+[inputs.stylix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.yazi-clipboard]
+url = "github:XYenon/clipboard.yazi"
+type = "fetch"
+
+[inputs.yazi-clippy]
+url = "github:gallardo994/clippy.yazi"
+type = "fetch"
+
+[inputs.yazi-lazygit]
+url = "github:Lil-Dank/lazygit.yazi"
+type = "fetch"
+
+[inputs.yazi-nbpreview]
+url = "github:AnirudhG07/nbpreview.yazi"
+type = "fetch"
+
+[inputs.yazi-preview-typst]
+url = "github:AminurAlam/yazi-plugins"
+dir = "preview-typst.yazi"
+type = "fetch"
+
+[inputs.yazi-smart-enter]
+url = "github:yazi-rs/plugins"
+dir = "smart-enter.yazi"
+type = "fetch"
+
+[inputs.yazi-zoom]
+url = "github:yazi-rs/plugins"
+dir = "zoom.yazi"
+type = "fetch"

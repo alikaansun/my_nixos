@@ -21,6 +21,7 @@
             ffmpeg
             wget
             dix
+            tack
             nix-output-monitor
             tldr
             unrar
@@ -110,10 +111,11 @@
             '';
 
             shellAliases = {
-              nrs = "_old=$(readlink -f /run/current-system) && sudo nixos-rebuild switch --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
+              nrs = "_old=$(readlink -f /run/current-system) && nixos-rebuild switch --sudo --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
               drs = "ulimit -n 10240 && _old=$(readlink -f /run/current-system) && sudo darwin-rebuild switch --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
               ngc = "sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +2 && sudo nix-collect-garbage --delete-older-than 7d";
-              nixupp = "ulimit -n 10240 && nix flake update --flake $HOME/.dotfiles";
+              # gh's token avoids GitHub's 60 req/h anonymous API limit (~30 pins).
+              nixupp = "(ulimit -n 10240; cd $HOME/.dotfiles && GH_TOKEN=$(gh auth token) tack update)";
               # `e` opens Finder (darwin) or xdg-open/Dolphin (linux) — defined as a shell function in zsh.initContent above
               freecad-x11 = "QT_QPA_PLATFORM=xcb freecad";
               rc2nix = "nix run github:nix-community/plasma-manager > ~/.dotfiles/modules/home/plasma.txt";
