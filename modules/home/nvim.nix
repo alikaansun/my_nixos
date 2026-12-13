@@ -642,11 +642,20 @@
               # Blank line before every \begin and after every \end. Mode 4
               # also applies when \begin already sits on its own line (3 does
               # not). Math-inner envs are exempt: a blank line in math mode is
-              # a compile error. -c keeps indent.log out of the project.
+              # a compile error. document is exempt too: the preamble is never
+              # reformatted, so blank lines added before \begin{document} are
+              # never condensed and pile up on every run. minipage is exempt:
+              # side-by-side minipages share one paragraph, and a blank line
+              # between them stacks them. preserveBlankLines = 0 stops mode 4
+              # from adding a blank line beside an existing one on each run.
+              # Prose is joined and re-wrapped at 90 columns.
+              # -c keeps indent.log out of the project.
               formatters.latexindent.args = [
                 "-m"
                 "-l=${
                   (pkgs.formats.yaml { }).generate "latexindent.yaml" {
+                    modifyLineBreaks.preserveBlankLines = 0;
+                    modifyLineBreaks.textWrapOptions.columns = 90;
                     modifyLineBreaks.environments = {
                       BeginStartsOnOwnLine = 4;
                       EndFinishesWithLineBreak = 4;
@@ -663,6 +672,8 @@
                           "matrix"
                           "pmatrix"
                           "bmatrix"
+                          "document"
+                          "minipage"
                         ]
                         (_: {
                           BeginStartsOnOwnLine = 0;
