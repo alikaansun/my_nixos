@@ -112,7 +112,7 @@
 
             shellAliases = {
               nrs = "_old=$(readlink -f /run/current-system) && nixos-rebuild switch --sudo --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
-              drs = "ulimit -n 10240 && _old=$(readlink -f /run/current-system) && sudo darwin-rebuild switch --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
+              drs = "ulimit -n 10240 && _old=$(readlink -f /run/current-system) && darwin-rebuild switch --sudo --flake ~/.dotfiles#$(hostname) && dix diff $_old /run/current-system";
               ngc = "sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +2 && sudo nix-collect-garbage --delete-older-than 7d";
               # gh's token avoids GitHub's 60 req/h anonymous API limit (~30 pins).
               nixupp = "(ulimit -n 10240; cd $HOME/.dotfiles && GH_TOKEN=$(gh auth token) tack update)";

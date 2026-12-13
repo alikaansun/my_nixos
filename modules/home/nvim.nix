@@ -441,7 +441,19 @@
               };
               outline-nvim = {
                 package = pkgs.vimPlugins.outline-nvim;
-                setup = "require('outline').setup()";
+                # No per-filetype fold depth upstream, but it is read live on every
+                # render; registered before setup() so it runs ahead of outline's
+                # own BufEnter refresh. false = nothing folded (all subsections).
+                setup = ''
+                  vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
+                    callback = function()
+                      if vim.bo.buftype == "" then
+                        require("outline.config").o.symbol_folding.autofold_depth = vim.bo.filetype ~= "tex" and 1
+                      end
+                    end,
+                  })
+                  require('outline').setup()
+                '';
               };
             };
 
