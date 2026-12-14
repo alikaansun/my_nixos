@@ -57,6 +57,10 @@
 #                   asset that isn't a release download
 [inputs]
 
+
+[inputs.agent-sandbox]
+url = "github:archie-judd/agent-sandbox.nix"
+
 # shortcut: brave re-add (nixpkgs#584534) is on unstable-small but not nixos-unstable yet; drop this pin and use pkgs.brave once it lands
 [inputs.brave_nixpkgs]
 url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst"

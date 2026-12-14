@@ -360,6 +360,14 @@
                   -- so vimtex supplies the folds: sections, environments,
                   -- preamble. foldlevelstart=99 keeps them open on load.
                   vim.g.vimtex_fold_enabled = 1
+                  -- gq rewraps through vimtex, which skips comments and math.
+                  -- A line starting with a command keeps its own line, except
+                  -- inline text commands, which are joined like words. \caption,
+                  -- \item and \keywords start a block that runs on to the next.
+                  local inline = [[text\a*|emph|cite\a*|%(eq|fig|auto|c|C)?ref|SI|si|num|qty|footnote|url|href]]
+                  vim.g.vimtex_format_enabled = 1
+                  vim.g.vimtex_format_border_begin = [[\v^\s*%(\\%(%(]] .. inline .. [[)>)@!\a+|%(\\\[|\$\$)\s*$)]]
+                  vim.g.vimtex_format_border_end = [[\v\\%(\\\*?|clear%(double)?page|linebreak|new%(line|page)|pagebreak|%(begin|end)\{[^}]*\})\s*$|^\s*%(\\\]|\$\$)\s*$|^\s*\\%(%(caption|keywords|item|]] .. inline .. [[)>)@!\a+.*$]]
                   vim.g.vimtex_quickfix_mode = 2 -- open on errors, keep focus
                   vim.g.vimtex_quickfix_open_on_warning = 0
                   ${lib.optionalString pkgs.stdenv.isLinux ''
@@ -383,6 +391,17 @@
                       local function map(lhs, cmd, desc)
                         vim.keymap.set("n", lhs, "<cmd>" .. cmd .. "<cr>", { buffer = ev.buf, silent = true, desc = desc })
                       end
+                      vim.opt_local.textwidth = 90
+                      -- latexindent afterwards: vimtex's own re-indent dedents a
+                      -- wrapped line that closes a brace, e.g. the end of \caption{}.
+                      local function rewrap(keys)
+                        return function()
+                          vim.cmd("normal! " .. keys)
+                          require("conform").format({ async = true, lsp_fallback = true })
+                        end
+                      end
+                      vim.keymap.set("n", "<leader>lq", rewrap("gqip"), { buffer = ev.buf, desc = "LaTeX: rewrap paragraph" })
+                      vim.keymap.set("x", "<leader>lq", rewrap("gq"), { buffer = ev.buf, desc = "LaTeX: rewrap selection" })
                       map("<leader>lc", "VimtexCompile", "LaTeX: toggle continuous compile")
                       map("<leader>lC", "VimtexCompileSS", "LaTeX: compile once")
                       map("<leader>lk", "VimtexStop", "LaTeX: stop compiler")
@@ -648,14 +667,12 @@
               # side-by-side minipages share one paragraph, and a blank line
               # between them stacks them. preserveBlankLines = 0 stops mode 4
               # from adding a blank line beside an existing one on each run.
-              # Prose is joined and re-wrapped at 90 columns.
               # -c keeps indent.log out of the project.
               formatters.latexindent.args = [
                 "-m"
                 "-l=${
                   (pkgs.formats.yaml { }).generate "latexindent.yaml" {
                     modifyLineBreaks.preserveBlankLines = 0;
-                    modifyLineBreaks.textWrapOptions.columns = 90;
                     modifyLineBreaks.environments = {
                       BeginStartsOnOwnLine = 4;
                       EndFinishesWithLineBreak = 4;
