@@ -360,14 +360,6 @@
                   -- so vimtex supplies the folds: sections, environments,
                   -- preamble. foldlevelstart=99 keeps them open on load.
                   vim.g.vimtex_fold_enabled = 1
-                  -- gq rewraps through vimtex, which skips comments and math.
-                  -- A line starting with a command keeps its own line, except
-                  -- inline text commands, which are joined like words. \caption,
-                  -- \item and \keywords start a block that runs on to the next.
-                  local inline = [[text\a*|emph|cite\a*|%(eq|fig|auto|c|C)?ref|SI|si|num|qty|footnote|url|href]]
-                  vim.g.vimtex_format_enabled = 1
-                  vim.g.vimtex_format_border_begin = [[\v^\s*%(\\%(%(]] .. inline .. [[)>)@!\a+|%(\\\[|\$\$)\s*$)]]
-                  vim.g.vimtex_format_border_end = [[\v\\%(\\\*?|clear%(double)?page|linebreak|new%(line|page)|pagebreak|%(begin|end)\{[^}]*\})\s*$|^\s*%(\\\]|\$\$)\s*$|^\s*\\%(%(caption|keywords|item|]] .. inline .. [[)>)@!\a+.*$]]
                   vim.g.vimtex_quickfix_mode = 2 -- open on errors, keep focus
                   vim.g.vimtex_quickfix_open_on_warning = 0
                   ${lib.optionalString pkgs.stdenv.isLinux ''
@@ -379,9 +371,12 @@
                     callback = function(ev)
                       -- The latex parser is installed only so snacks can find
                       -- figures; undo nvf's treesitter.start so vimtex keeps
-                      -- highlighting (stop() re-runs the regex syntax).
+                      -- highlighting (stop() re-runs the regex syntax). nvf also
+                      -- sets the treesitter indentexpr, which has no latex rules
+                      -- and sends any line to column 0 when `}` re-indents it.
                       vim.schedule(function()
                         pcall(vim.treesitter.stop, ev.buf)
+                        vim.bo[ev.buf].indentexpr = "VimtexIndentExpr()"
                       end)
                     end,
                   })
@@ -391,17 +386,6 @@
                       local function map(lhs, cmd, desc)
                         vim.keymap.set("n", lhs, "<cmd>" .. cmd .. "<cr>", { buffer = ev.buf, silent = true, desc = desc })
                       end
-                      vim.opt_local.textwidth = 90
-                      -- latexindent afterwards: vimtex's own re-indent dedents a
-                      -- wrapped line that closes a brace, e.g. the end of \caption{}.
-                      local function rewrap(keys)
-                        return function()
-                          vim.cmd("normal! " .. keys)
-                          require("conform").format({ async = true, lsp_fallback = true })
-                        end
-                      end
-                      vim.keymap.set("n", "<leader>lq", rewrap("gqip"), { buffer = ev.buf, desc = "LaTeX: rewrap paragraph" })
-                      vim.keymap.set("x", "<leader>lq", rewrap("gq"), { buffer = ev.buf, desc = "LaTeX: rewrap selection" })
                       map("<leader>lc", "VimtexCompile", "LaTeX: toggle continuous compile")
                       map("<leader>lC", "VimtexCompileSS", "LaTeX: compile once")
                       map("<leader>lk", "VimtexStop", "LaTeX: stop compiler")
@@ -658,48 +642,16 @@
                 cwd = lib.generators.mkLuaInline "function(self, ctx) return ctx.dirname end";
               };
               formatters_by_ft.nix = [ "treefmt" ];
-              # Blank line before every \begin and after every \end. Mode 4
-              # also applies when \begin already sits on its own line (3 does
-              # not). Math-inner envs are exempt: a blank line in math mode is
-              # a compile error. document is exempt too: the preamble is never
-              # reformatted, so blank lines added before \begin{document} are
-              # never condensed and pile up on every run. minipage is exempt:
-              # side-by-side minipages share one paragraph, and a blank line
-              # between them stacks them. preserveBlankLines = 0 stops mode 4
-              # from adding a blank line beside an existing one on each run.
-              # -c keeps indent.log out of the project.
-              formatters.latexindent.args = [
-                "-m"
-                "-l=${
-                  (pkgs.formats.yaml { }).generate "latexindent.yaml" {
-                    modifyLineBreaks.preserveBlankLines = 0;
-                    modifyLineBreaks.environments = {
-                      BeginStartsOnOwnLine = 4;
-                      EndFinishesWithLineBreak = 4;
-                    }
-                    //
-                      lib.genAttrs
-                        [
-                          "aligned"
-                          "alignedat"
-                          "gathered"
-                          "split"
-                          "cases"
-                          "array"
-                          "matrix"
-                          "pmatrix"
-                          "bmatrix"
-                          "document"
-                          "minipage"
-                        ]
-                        (_: {
-                          BeginStartsOnOwnLine = 0;
-                          EndFinishesWithLineBreak = 0;
-                        });
-                  }
-                }"
-                "-c=/tmp/"
-                "-"
+              # Full args, not prepend_args: conform's default derives --tabsize
+              # from the buffer (8 spaces with expandtab). Tabs match existing
+              # .tex files; tabsize is tabs per level.
+              formatters.tex-fmt.args = [
+                "--stdin"
+                "--wraplen"
+                "90"
+                "--usetabs"
+                "--tabsize"
+                "1"
               ];
             };
 
@@ -752,8 +704,6 @@
                 # nvf's start-for-every-filetype autocmd take over and vimtex
                 # warns "Syntax highlighting is controlled by Tree-sitter".
                 treesitter.enable = false;
-                # tex-fmt can't insert blank lines around environments.
-                format.type = [ "latexindent" ];
               };
               typst = {
                 enable = true;

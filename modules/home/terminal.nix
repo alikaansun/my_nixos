@@ -4,10 +4,14 @@
       {
         pkgs,
         self,
+        inputs,
         ...
       }:
       {
-        imports = [ self.homeModules.yazi ];
+        imports = [
+          self.homeModules.yazi
+          inputs.rex.homeModules.default
+        ];
         home.sessionVariables = {
           EDITOR = "nvim";
           VISUAL = "nvim";
@@ -41,7 +45,11 @@
             macmon
           ]);
 
+        # On macOS the Rex app runs the server, so only the CLI is enabled there.
+        services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
+
         programs = {
+          rex.enable = true;
           bluetuith.enable = if pkgs.stdenv.hostPlatform.isLinux then true else false;
 
           oh-my-posh = {

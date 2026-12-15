@@ -206,3 +206,9 @@ type = "fetch"
 url = "github:yazi-rs/plugins"
 dir = "zoom.yazi"
 type = "fetch"
+
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+
+[inputs.rex.follows]
+nixpkgs = "nixpkgs"
