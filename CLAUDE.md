@@ -81,7 +81,6 @@ rc2nix
     │   │   ├── noctalia.toml          # Noctalia shell settings
     │   │   ├── scripts.nix            # hypr-desktop-menu / keybind-help / record-toggle
     │   │   └── test-runner.nix        # `nix run .#hyprland-test`: nested Hyprland window on KDE
-    │   ├── jupynvim/default.nix       # package expr for the jupynvim plugin (upstreamed to nixpkgs)
     │   ├── pythonEnv.nix              # reusable Python env exposed as a flake package
     │   └── zotero_sync.py             # Zotero PDFs → markdown + Obsidian library index
     ├── desktop/
