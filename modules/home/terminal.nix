@@ -49,14 +49,7 @@
         services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
 
         programs = {
-          rex = {
-            enable = true;
-            config = ''
-              -- Rex's own default key, by physical key: with option held macOS
-              -- turns n into the ˜ dead key, which the default can fail to match.
-              rex.bind("alt+cmd+[KeyN]", "session.new.on_host")
-            '';
-          };
+          rex.enable = true;
           bluetuith.enable = if pkgs.stdenv.hostPlatform.isLinux then true else false;
 
           oh-my-posh = {
