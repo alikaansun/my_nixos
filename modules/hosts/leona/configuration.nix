@@ -136,6 +136,18 @@
         loginwindow.LoginwindowText = "AliKaanSun";
         screencapture.location = "/Users/alik/Nextcloud/ScreenShots";
         CustomUserPreferences = {
+          # Rex app settings; init.lua's rex.set only covers resume rules so far.
+          "com.superlogical.rex" = {
+            "Workspace.terminalFontName" = "FiraCode Nerd Font Mono";
+            "Workspace.terminalFontPointSize" = 14;
+            "Workspace.cursorShadersEnabled" = true;
+            "Workspace.cursorShader" = "blaze";
+            "Workspace.terminalCopyOnSelect" = true;
+            # Vertical tabs live in the sidebar.
+            "Workspace.tabStyle" = "vertical";
+            "Workspace.sidebarPosition" = "left";
+            "Workspace.sidebarCollapsed" = false;
+          };
           "com.apple.symbolichotkeys" = {
             AppleSymbolicHotKeys = {
               # "60" = {

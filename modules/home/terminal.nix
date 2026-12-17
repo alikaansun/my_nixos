@@ -49,7 +49,14 @@
         services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
 
         programs = {
-          rex.enable = true;
+          rex = {
+            enable = true;
+            # Rex defaults otherwise (alt+cmd+arrows focus); plain cmd+v / cmd+- are paste / font size.
+            config = ''
+              rex.bind("alt+cmd+v", "pane.split", { direction = "right" })
+              rex.bind("alt+cmd+-", "pane.split", { direction = "down" })
+            '';
+          };
           bluetuith.enable = if pkgs.stdenv.hostPlatform.isLinux then true else false;
 
           oh-my-posh = {

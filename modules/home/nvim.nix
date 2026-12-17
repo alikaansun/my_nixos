@@ -598,6 +598,7 @@
                   typst
                   vue
                   regex
+                  rst
                   yaml
                 ]
                 ++ [
@@ -643,13 +644,12 @@
               };
               formatters_by_ft.nix = [ "treefmt" ];
               # Full args, not prepend_args: conform's default derives --tabsize
-              # from the buffer (8 spaces with expandtab). Tabs match existing
-              # .tex files; tabsize is tabs per level.
+              # from the buffer (8 spaces with expandtab); this pins one space
+              # per indent level.
               formatters.tex-fmt.args = [
                 "--stdin"
                 "--wraplen"
-                "90"
-                "--usetabs"
+                "70"
                 "--tabsize"
                 "1"
               ];

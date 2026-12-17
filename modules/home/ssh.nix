@@ -67,6 +67,11 @@
         includes = [ config.sops.templates."ssh-config".path ];
       };
 
+      # `rex -S arondil …` / the Rex app's host list; rex runs itself over the ssh alias.
+      programs.rex.config = lib.mkIf (osConfig.networking.hostName != "arondil") ''
+        rex.host({ label = "arondil", endpoints = { "ssh://arondil-lan" } })
+      '';
+
       # herdr's saved-machine catalog. Being a store symlink, `herdr machine add/rename/remove`
       # can't write it; add machines here instead.
       xdg.stateFile."herdr/client/endpoints.json".text = builtins.toJSON {
