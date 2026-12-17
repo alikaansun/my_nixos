@@ -51,10 +51,10 @@
         programs = {
           rex = {
             enable = true;
-            # Rex defaults otherwise (alt+cmd+arrows focus); plain cmd+v / cmd+- are paste / font size.
             config = ''
-              rex.bind("alt+cmd+v", "pane.split", { direction = "right" })
-              rex.bind("alt+cmd+-", "pane.split", { direction = "down" })
+              -- Rex's own default key, by physical key: with option held macOS
+              -- turns n into the ˜ dead key, which the default can fail to match.
+              rex.bind("alt+cmd+[KeyN]", "session.new.on_host")
             '';
           };
           bluetuith.enable = if pkgs.stdenv.hostPlatform.isLinux then true else false;

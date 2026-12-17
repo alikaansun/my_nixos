@@ -193,6 +193,8 @@
       users.users.alik.openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKU9/5OgwGbaysmXNNbrXG+PXPmmAEGh1MpclyFv1yDl leona"
       ];
+      # Keeps the rex user service (and its sessions) alive while logged out.
+      users.users.alik.linger = true;
 
       # Open ports in the firewall.
       # networking.firewall.allowedTCPPorts = [ ... ];
