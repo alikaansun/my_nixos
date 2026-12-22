@@ -85,7 +85,8 @@ def load_library(db_path):
     for iid, key, tname in q(
         "SELECT i.itemID, i.key, t.typeName FROM items i"
         " JOIN itemTypes t USING(itemTypeID)"
-        " WHERE t.typeName NOT IN ('attachment','note','annotation')"
+        " WHERE (t.typeName NOT IN ('attachment','note','annotation')"
+        "        OR i.itemID IN (SELECT itemID FROM itemAttachments WHERE parentItemID IS NULL AND contentType = 'application/pdf'))"
         "   AND i.itemID NOT IN (SELECT itemID FROM deletedItems)"
     ):
         items[iid] = {"key": key, "type": tname, "creators": [], "collections": [], "tags": []}
@@ -125,7 +126,8 @@ def load_library(db_path):
     attachments = [
         (akey, parent, fname.replace("storage:", "", 1))
         for akey, parent, fname in q(
-            "SELECT ai.key, a.parentItemID, a.path FROM itemAttachments a"
+            # A PDF dropped into Zotero without a parent item stands in for its own item.
+            "SELECT ai.key, COALESCE(a.parentItemID, a.itemID), a.path FROM itemAttachments a"
             " JOIN items ai ON ai.itemID = a.itemID"
             " WHERE a.linkMode IN (0,1) AND a.contentType = 'application/pdf'"
             "   AND a.path LIKE 'storage:%'"
