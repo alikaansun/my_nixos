@@ -85,6 +85,8 @@
         nfs-utils
         cifs-utils
         trezor-suite
+        protonmail-desktop
+        proton-authenticator
         inputs.brave_nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.brave
         inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
         # texliveFull
