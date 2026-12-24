@@ -59,6 +59,7 @@
           "keka" # winrar
           "linearmouse"
           "keyclu"
+          "handy" # offline speech-to-text
         ];
         onActivation = {
           cleanup = "uninstall";

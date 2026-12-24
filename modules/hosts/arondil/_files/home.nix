@@ -43,6 +43,7 @@ in
     lingot # tuner
     element-desktop # matrix chat
     freecad
+    handy # offline speech-to-text
     # musescore      # Music notation software
   ];
 
